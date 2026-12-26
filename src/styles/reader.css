@@ -10,9 +10,10 @@
   min-height: calc(100% - 68px);
   border: 1px solid var(--line);
   box-shadow: var(--shadow-high);
-  line-height: 1.72;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
   font-size: 16px;
-  color: #222321;
+  color: #263343;
 }
 
 /* ── Paragraph ── */

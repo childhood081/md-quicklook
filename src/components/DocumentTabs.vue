@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { nextTick } from 'vue'
-import { FolderOpen, X } from '@lucide/vue'
+import { FolderOpen, FilePlus2, X } from '@lucide/vue'
 import { useEditorStore } from '../stores/editor'
 import { documentName } from '../stores/documentWorkspace'
 
 const store = useEditorStore()
-defineEmits<{ open: []; close: [id: string] }>()
+defineEmits<{ open: []; create: []; close: [id: string] }>()
 
 async function moveTab(event: KeyboardEvent, index: number) {
   let next = index
@@ -25,6 +25,9 @@ async function moveTab(event: KeyboardEvent, index: number) {
 
 <template>
   <nav class="document-tabs" :aria-label="$t('tabs.label')">
+    <button class="open-document" :title="$t('compose.create')" :aria-label="$t('compose.create')" @click="$emit('create')">
+      <FilePlus2 :size="17" />
+    </button>
     <button class="open-document" :title="$t('tabs.open')" :aria-label="$t('tabs.open')" @click="$emit('open')">
       <FolderOpen :size="17" aria-hidden="true" />
     </button>

@@ -34,6 +34,12 @@
       if (command === 'get_language') return 'zh-CN'
       if (command === 'initial_files') return []
       if (command === 'resolve_file_path') return args.path
+      if (command === 'create_markdown') {
+        if (args.path in state.files) throw 'alreadyExists'
+        state.files[args.path] = ''
+        return
+      }
+      if (command === 'export_document') { state.exports.push({ command, ...args }); return }
       if (command === 'read_file') {
         if (!(args.path in state.files)) throw new Error('File not found')
         return state.files[args.path]

@@ -83,21 +83,25 @@ interface RunOverrides {
 
 // ── Heading config ────────────────────────────────────────────────
 
-/** Font sizes in half-points: px * 2 */
-const px = (v: number) => v * 2
+/** 96 CSS pixels = 72 points = 144 Word half-points */
+const px = (v: number) => Math.round(v * 1.5)
 
 const headingSizes: Record<string, number> = {
   h1: px(h1Size),
   h2: px(h2Size),
   h3: px(h3Size),
   h4: px(h4Size),
+  h5: px(16),
+  h6: px(15),
 }
 
 const headingColors: Record<string, string> = {
   h1: headingColor,
   h2: headingColor,
-  h3: headingColor,
+  h3: '#22486a',
   h4: h4Color,
+  h5: '#245771',
+  h6: '#546374',
 }
 
 // ── Markdown parser ───────────────────────────────────────────────
@@ -113,6 +117,8 @@ const headingLevels: Record<string, (typeof HeadingLevel)[keyof typeof HeadingLe
   h2: HeadingLevel.HEADING_2,
   h3: HeadingLevel.HEADING_3,
   h4: HeadingLevel.HEADING_4,
+  h5: HeadingLevel.HEADING_5,
+  h6: HeadingLevel.HEADING_6,
 }
 
 // ── Helpers ───────────────────────────────────────────────────────
@@ -377,23 +383,14 @@ function createDocumentChildren(markdown: string): DocxChild[] {
       const heading = headingLevels[token.tag]
       const tag = token.tag
       if (heading) {
-        // H1-H4: explicit heading style + theme size/color
         children.push(paragraphFromInline(inline, {
           heading,
-          spacing: { before: 160, after: 120 },
+          keepNext: true,
+          spacing: { before: children.length === 0 ? 0 : tag === 'h2' ? 460 : 300, after: 130, line: 300 },
         }, {
           bold: true,
           size: headingSizes[tag],
           color: headingColors[tag],
-        }, HEADING_FONT))
-      } else if (tag === 'h5' || tag === 'h6') {
-        // H5-H6: muted small headings, no Word heading style
-        children.push(paragraphFromInline(inline, {
-          spacing: { before: 120, after: 80 },
-        }, {
-          bold: true,
-          size: px(bodyFontSize),
-          color: '6F716F',
         }, HEADING_FONT))
       }
       i += 2
@@ -450,6 +447,10 @@ function documentBytes(doc: Document) {
 
 export function generateDocxBytes(markdown: string): Promise<Uint8Array> {
   const doc = new Document({
+    styles: { default: { document: {
+      run: { font: BODY_FONT, size: px(bodyFontSize), color: bodyColor },
+      paragraph: { spacing: { line: 360 } },
+    } } },
     numbering: {
       config: [
         {

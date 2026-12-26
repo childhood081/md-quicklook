@@ -45,32 +45,32 @@ export const codeFontOffice = 'Consolas'
 // ── Font sizes (px) ─────────────────────────────────────────────────
 
 export const bodyFontSize = 16
-export const h1Size = 44 // mid-range of clamp(36px, 5vw, 56px)
-export const h2Size = 28
-export const h3Size = 20
-export const h4Size = 16
+export const h1Size = 32
+export const h2Size = 25
+export const h3Size = 21
+export const h4Size = 18
 
 /** Code block font size (pre code). */
 export const codeBlockFontSize = 14
 
 // ── Line heights ────────────────────────────────────────────────────
 
-export const bodyLineHeight = 1.72
+export const bodyLineHeight = 1.8
 export const codeBlockLineHeight = 1.6
 
 // ── Colors ──────────────────────────────────────────────────────────
 
 /** Body text color (.reader-content). */
-export const bodyColor = '#222321'
+export const bodyColor = '#263343'
 
 /** Heading color (--ink). */
-export const headingColor = '#111214'
+export const headingColor = '#16263a'
 
 /** H4 color (--charcoal). */
-export const h4Color = '#2f3b42'
+export const h4Color = '#16263a'
 
 /** Link color (--indigo). */
-export const linkColor = '#353183'
+export const linkColor = '#0865cd'
 
 /** Inline code background. */
 export const inlineCodeBg = '#f1f1ef'
@@ -88,7 +88,7 @@ export const codeBlockTextColor = '#e1e4e8'
 export const blockquoteBg = '#f4f3f0'
 
 /** Blockquote left border color (--indigo). */
-export const blockquoteBorderColor = '#353183'
+export const blockquoteBorderColor = '#0865cd'
 
 /** Blockquote left border width (px). */
 export const blockquoteBorderWidth = 3

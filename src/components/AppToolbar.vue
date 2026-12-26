@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { Ellipsis } from '@lucide/vue'
+defineEmits<{ action: [id: string] }>()
+const formats = ref<HTMLDialogElement>()
 import { useI18n } from 'vue-i18n'
 import { useEditorStore } from '../stores/editor'
 import { useToast } from '../composables/useToast'
@@ -169,6 +172,17 @@ async function exportWord() {
           {{ isExportingWord ? $t('toolbar.exporting') : $t('toolbar.word') }}
         </button>
 
+        <button class="btn-swiss btn-secondary" :title="$t('compose.more')" :aria-label="$t('compose.more')" @click="formats?.showModal()">
+          <Ellipsis :size="17" />
+        </button>
+        <dialog ref="formats" class="formats" :aria-label="$t('compose.more')">
+          <form method="dialog">
+            <h2>{{ $t('compose.more') }}</h2>
+            <button v-for="(label, ext) in {md: 'Markdown (.md)', txt: 'TXT (.txt)', doc: 'Word 97–2003 (.doc)'}" :key="ext"
+              @click="$emit('action', 'file.export_' + ext)">{{ label }}</button>
+            <button>{{ $t('compose.cancel') }}</button>
+          </form>
+        </dialog>
         <button
           @click="onManualSave"
           :disabled="store.saveStatus === 'saving' || !store.isModified"
@@ -182,7 +196,12 @@ async function exportWord() {
 </template>
 
 <style scoped>
-.toolbar-layout { display: grid; grid-template-columns: minmax(100px, 1fr) auto minmax(320px, 1fr); gap: 16px; }
+.formats { margin: auto; width: 320px; border-radius: 8px; padding: 20px; color: var(--ink); }
+.formats::backdrop { background: #10213f55; }
+.formats h2 { font-weight: 700; margin-bottom: 12px; }
+.formats button { display: block; text-align: left; width: 100%; padding: 10px; cursor: pointer; border-top: 1px solid var(--line); }
+.formats button:hover { background: #edf6ff; }
+.toolbar-layout { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: 16px; }
 .toolbar-actions { white-space: nowrap; }
 .toolbar-actions > * { flex-shrink: 0; }
 @media (max-width: 1000px) {

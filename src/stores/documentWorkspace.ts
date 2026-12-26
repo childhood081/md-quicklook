@@ -123,7 +123,7 @@ export function createDocumentWorkspace(io: WorkspaceIO, debounceMs = 800) {
     activeDocumentId.value = id
   }
 
-  async function loadFile(path: string) {
+  async function loadFile(path: string, initialMode: AppMode = 'reading') {
     const version = ++selectionVersion
     const reservedBy = reservedPaths.get(pathKey(path))
     if (reservedBy) await saveAsOperations.get(reservedBy)
@@ -143,7 +143,7 @@ export function createDocumentWorkspace(io: WorkspaceIO, debounceMs = 800) {
           const content = await io.read(path)
           documents.value.push({
             id: `document-${++nextId}`, filePath: path, currentContent: content,
-            originalContent: content, mode: 'reading', zoomLevel: 1,
+            originalContent: content, mode: initialMode, zoomLevel: 1,
             saveStatus: 'saved', lastError: '', closing: false,
           })
           return documents.value[documents.value.length - 1]!

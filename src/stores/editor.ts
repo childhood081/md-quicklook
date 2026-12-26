@@ -71,6 +71,38 @@ export const useEditorStore = defineStore('editor', () => {
     }
   }
 
+  async function createDocument() {
+    const path = await save({
+      title: i18n.global.t('compose.create'),
+      defaultPath: i18n.global.t('compose.untitled') + '.md',
+      filters: [{ name: 'Markdown', extensions: ['md'] }],
+    })
+    if (!path) return
+    flushEditorChanges()
+    await invoke('create_markdown', { path })
+    await workspace.loadFile(path, 'editing')
+  }
+
+  async function exportCopy(format: 'md' | 'txt' | 'doc') {
+    const snapshot = exportSnapshot(format)
+    const outputPath = await save({
+      defaultPath: snapshot.defaultName,
+      filters: [{ name: { md: 'Markdown', txt: 'Text', doc: 'Word 97-2003' }[format], extensions: [format] }],
+    })
+    if (!outputPath) return
+    if (format === 'md') {
+      const resolved = await invoke<string>('resolve_file_path', { path: outputPath })
+      if (workspace.isPathOpenElsewhere(resolved, '')) throw new Error(i18n.global.t('error.destinationOpen'))
+    }
+    const bytes = format === 'doc'
+      ? (await import('../utils/exportLegacyDoc')).generateLegacyDoc(snapshot.content)
+      : new TextEncoder().encode(format === 'txt'
+          ? (await import('../utils/exportText')).exportText(snapshot.content)
+          : snapshot.content)
+    await invoke('export_document', { outputPath, format, bytes: Array.from(bytes) })
+    return documentName(outputPath)
+  }
+
   async function exportTablesToExcel(): Promise<string> {
     const snapshot = exportSnapshot('xlsx')
     if (!isTableOnlyMarkdown(snapshot.content)) {
@@ -112,7 +144,7 @@ export const useEditorStore = defineStore('editor', () => {
   }
 
   return {
-    ...workspace, saveFileAs,
+    ...workspace, saveFileAs, createDocument, exportCopy,
     loadFile: (path: string) => { flushEditorChanges(); return workspace.loadFile(path) },
     selectDocument: (id: string) => { flushEditorChanges(); workspace.selectDocument(id) },
     setMode: (mode: AppMode) => { flushEditorChanges(); workspace.setMode(mode) },

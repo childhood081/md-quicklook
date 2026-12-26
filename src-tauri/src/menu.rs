@@ -19,6 +19,10 @@ pub const HELP_SUBMENU_ID: &str = "help-submenu";
 
 // Action item IDs — used in menu event matching
 pub const MENU_FILE_OPEN: &str = "file.open";
+pub const MENU_FILE_NEW: &str = "file.new";
+pub const MENU_FILE_EXPORT_MD: &str = "file.export_md";
+pub const MENU_FILE_EXPORT_TXT: &str = "file.export_txt";
+pub const MENU_FILE_EXPORT_DOC: &str = "file.export_doc";
 pub const MENU_FILE_SAVE: &str = "file.save";
 pub const MENU_FILE_SAVE_AS: &str = "file.save_as";
 pub const MENU_FILE_EXPORT_WORD: &str = "file.export_word";
@@ -172,6 +176,11 @@ fn build_menu_zh<R: Runtime>(app_handle: &AppHandle<R>) -> tauri::Result<tauri::
     // ── File submenu ──
     let file_submenu = SubmenuBuilder::with_id(app_handle, FILE_SUBMENU_ID, "文件")
         .item(
+            &MenuItemBuilder::with_id(MENU_FILE_NEW, "新建 Markdown 文档...")
+                .accelerator("CmdOrCtrl+N")
+                .build(app_handle)?,
+        )
+        .item(
             &MenuItemBuilder::with_id(MENU_FILE_OPEN, "打开文件...")
                 .accelerator("CmdOrCtrl+O")
                 .build(app_handle)?,
@@ -188,7 +197,22 @@ fn build_menu_zh<R: Runtime>(app_handle: &AppHandle<R>) -> tauri::Result<tauri::
                 .build(app_handle)?,
         )
         .separator()
-        .item(&MenuItemBuilder::with_id(MENU_FILE_EXPORT_WORD, "导出 Word...").build(app_handle)?)
+        .item(
+            &MenuItemBuilder::with_id(MENU_FILE_EXPORT_MD, "导出 Markdown 副本...")
+                .build(app_handle)?,
+        )
+        .item(
+            &MenuItemBuilder::with_id(MENU_FILE_EXPORT_TXT, "导出纯文本 (.txt)...")
+                .build(app_handle)?,
+        )
+        .item(
+            &MenuItemBuilder::with_id(MENU_FILE_EXPORT_WORD, "导出 Word (.docx)...")
+                .build(app_handle)?,
+        )
+        .item(
+            &MenuItemBuilder::with_id(MENU_FILE_EXPORT_DOC, "导出 Word 97-2003 (.doc)...")
+                .build(app_handle)?,
+        )
         .item(&MenuItemBuilder::with_id(MENU_FILE_EXPORT_EXCEL, "导出 Excel...").build(app_handle)?)
         .item(&MenuItemBuilder::with_id(MENU_FILE_EXPORT_PDF, "导出 PDF...").build(app_handle)?)
         .separator()
@@ -385,6 +409,11 @@ fn build_menu_en<R: Runtime>(app_handle: &AppHandle<R>) -> tauri::Result<tauri::
     // ── File submenu ──
     let file_submenu = SubmenuBuilder::with_id(app_handle, FILE_SUBMENU_ID, "File")
         .item(
+            &MenuItemBuilder::with_id(MENU_FILE_NEW, "New Markdown Document...")
+                .accelerator("CmdOrCtrl+N")
+                .build(app_handle)?,
+        )
+        .item(
             &MenuItemBuilder::with_id(MENU_FILE_OPEN, "Open File...")
                 .accelerator("CmdOrCtrl+O")
                 .build(app_handle)?,
@@ -401,7 +430,22 @@ fn build_menu_en<R: Runtime>(app_handle: &AppHandle<R>) -> tauri::Result<tauri::
                 .build(app_handle)?,
         )
         .separator()
-        .item(&MenuItemBuilder::with_id(MENU_FILE_EXPORT_WORD, "Export Word...").build(app_handle)?)
+        .item(
+            &MenuItemBuilder::with_id(MENU_FILE_EXPORT_MD, "Export Markdown Copy...")
+                .build(app_handle)?,
+        )
+        .item(
+            &MenuItemBuilder::with_id(MENU_FILE_EXPORT_TXT, "Export Plain Text (.txt)...")
+                .build(app_handle)?,
+        )
+        .item(
+            &MenuItemBuilder::with_id(MENU_FILE_EXPORT_WORD, "Export Word (.docx)...")
+                .build(app_handle)?,
+        )
+        .item(
+            &MenuItemBuilder::with_id(MENU_FILE_EXPORT_DOC, "Export Word 97-2003 (.doc)...")
+                .build(app_handle)?,
+        )
         .item(
             &MenuItemBuilder::with_id(MENU_FILE_EXPORT_EXCEL, "Export Excel...")
                 .build(app_handle)?,

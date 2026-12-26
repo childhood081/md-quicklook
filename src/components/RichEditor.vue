@@ -2,7 +2,10 @@
 import { defineComponent, h, onBeforeUnmount, onUnmounted, shallowRef, ref, watch } from 'vue'
 import { Milkdown, MilkdownProvider, useEditor } from '@milkdown/vue'
 import type { UseEditorReturn } from '@milkdown/vue'
-import { Editor, rootCtx, defaultValueCtx, editorViewCtx, serializerCtx } from '@milkdown/kit/core'
+import { Editor, rootCtx, defaultValueCtx, editorViewCtx, serializerCtx, parserCtx } from '@milkdown/kit/core'
+import { TextSelection } from '@milkdown/kit/prose/state'
+import { closeHistory } from '@milkdown/kit/prose/history'
+import ClipDialog from './ClipDialog.vue'
 import { commonmark } from '@milkdown/kit/preset/commonmark'
 import { gfm } from '@milkdown/kit/preset/gfm'
 import { history, redoCommand, undoCommand } from '@milkdown/kit/plugin/history'
@@ -134,10 +137,28 @@ const MilkdownEditor = defineComponent({
 })
 
 // ── Toolbar command execution ──
+function appendClip(text: string) {
+  const editor = activeEditor.value?.get()
+  if (!editor || documentId !== store.activeDocumentId) return false
+  return editor.action(ctx => {
+    const view = ctx.get(editorViewCtx)
+    const clip = ctx.get(parserCtx)(text)
+    if (!clip?.content.size) return false
+    const tr = closeHistory(view.state.tr)
+    const empty = tr.doc.childCount === 1 && tr.doc.firstChild?.type.name === 'paragraph' && !tr.doc.firstChild.content.size
+    tr.replaceWith(empty ? 0 : tr.doc.content.size, tr.doc.content.size, clip.content)
+    view.dispatch(tr.setSelection(TextSelection.atEnd(tr.doc)).scrollIntoView())
+    flushEditorChanges()
+    requestAnimationFrame(() => { if (!view.isDestroyed) view.focus() })
+    return true
+  })
+}
+
 function exec(command: string, payload?: unknown) {
   const editor = activeEditor.value?.get()
   if (editor) {
     editor.action(callCommand(command, payload))
+    editor.action(ctx => ctx.get(editorViewCtx).focus())
   }
 }
 
@@ -157,15 +178,19 @@ function insertTableCommand() {
       class="flex items-center gap-1 overflow-x-auto border-b px-5 py-2 shrink-0"
       style="background: rgba(251, 251, 250, 0.9); border-color: var(--line);"
     >
+      <ClipDialog :append="appendClip" />
       <!-- Paragraph / Heading -->
       <select
         class="text-xs px-2 py-1 cursor-pointer"
         style="border: 1px solid var(--line); border-radius: var(--radius-md); background: #f4f4f2; color: var(--ink);"
         @change="(e) => {
-          const v = (e.target as HTMLSelectElement).value
+          const select = e.target as HTMLSelectElement
+          const v = select.value
+          select.value = ''
           v === 'p' ? exec('TurnIntoText') : execHeading(Number(v))
         }"
       >
+        <option disabled selected value="">{{ $t('compose.style') }}</option>
         <option value="p">{{ $t('editor.paragraph') }}</option>
         <option value="1">{{ $t('editor.heading1') }}</option>
         <option value="2">{{ $t('editor.heading2') }}</option>
@@ -263,9 +288,10 @@ function insertTableCommand() {
   min-height: 100%;
   border: 1px solid var(--line);
   box-shadow: var(--shadow-high);
-  line-height: 1.72;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
   font-size: 16px;
-  color: #222321;
+  color: #263343;
   outline: none;
 }
 

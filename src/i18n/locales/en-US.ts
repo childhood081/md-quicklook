@@ -104,6 +104,11 @@ export default {
   },
 
   // ── Rich editor toolbar ──
+  compose: {
+    create: 'New Document', untitled: 'Untitled', exists: 'File exists. Choose a different name.', fail: 'Could not create the file. Check the name and destination.',
+    append: 'Add Clip', paste: 'Paste text or Markdown', insert: 'Append to End', style: 'Paragraph style', cancel: 'Cancel',
+    more: 'More export formats', failed: 'Could not append the clip. The original is unchanged.', name: 'Document name', library: 'On this device',
+  },
   editor: {
     paragraph: 'Paragraph',
     heading1: 'Heading 1',

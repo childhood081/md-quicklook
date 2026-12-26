@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ClipDialog from './ClipDialog.vue'
+import { clipSuffix } from '../utils/compose'
 import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { EditorView, keymap, placeholder } from '@codemirror/view'
 import { Compartment, EditorState } from '@codemirror/state'
@@ -111,8 +113,19 @@ onUnmounted(() => {
   unregisterCommandHandler?.()
   view?.destroy()
 })
+function appendClip(text: string) {
+  if (!view) return false
+  const from = view.state.doc.length
+  const insert = clipSuffix(view.state.doc.toString(), text)
+  view.dispatch({ changes: { from, insert }, selection: { anchor: from + insert.length }, scrollIntoView: true })
+  requestAnimationFrame(() => view?.focus())
+  return true
+}
 </script>
 
 <template>
-  <div ref="containerRef" class="flex-1 overflow-hidden bg-[var(--charcoal)]"></div>
+  <div class="flex flex-col flex-1 overflow-hidden">
+    <div class="px-5 py-2 border-b border-[var(--line)]"><ClipDialog :append="appendClip" /></div>
+    <div ref="containerRef" class="flex-1 overflow-hidden bg-[var(--charcoal)]"></div>
+  </div>
 </template>

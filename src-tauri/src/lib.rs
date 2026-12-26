@@ -326,7 +326,14 @@ mod argument_tests {
         fs::create_dir(&dir).unwrap();
         let md = dir.join("中文.md");
         let word = dir.join("中文.docx");
+        create_markdown(md.to_string_lossy().to_string()).unwrap();
         save_file(md.to_string_lossy().to_string(), "first".into()).unwrap();
+        assert_eq!(
+            create_markdown(md.to_string_lossy().to_string()),
+            Err("alreadyExists".into())
+        );
+        assert!(export_document(md.to_string_lossy().to_string(), "txt".into(), vec![]).is_err());
+        assert_eq!(fs::read_to_string(&md).unwrap(), "first");
         save_file(md.to_string_lossy().to_string(), "latest".into()).unwrap();
         export_docx(
             word.to_string_lossy().to_string(),
@@ -379,6 +386,38 @@ fn read_file(path: String) -> Result<String, String> {
     }
 
     fs::read_to_string(&path).map_err(|e| format!("Failed to read file: {}", e))
+}
+
+#[tauri::command]
+fn create_markdown(path: String) -> Result<(), String> {
+    let path = PathBuf::from(path);
+    ensure_markdown_path(&path)?;
+    let _guard = FILE_WRITE_LOCK.lock().map_err(|e| e.to_string())?;
+    // A save panel can return an existing file, including one open in another tab.
+    OpenOptions::new()
+        .create_new(true)
+        .write(true)
+        .open(path)
+        .map(|_| ())
+        .map_err(|e| match e.kind() {
+            std::io::ErrorKind::AlreadyExists => "alreadyExists".into(),
+            _ => e.to_string(),
+        })
+}
+
+#[tauri::command]
+fn export_document(output_path: String, format: String, bytes: Vec<u8>) -> Result<(), String> {
+    let path = PathBuf::from(output_path);
+    let ext = path.extension().and_then(|s| s.to_str()).unwrap_or("");
+    let valid = match format.as_str() {
+        "md" | "txt" => std::str::from_utf8(&bytes).is_ok(),
+        "doc" => bytes.starts_with(&[0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]),
+        _ => false,
+    };
+    if !valid || !ext.eq_ignore_ascii_case(&format) {
+        return Err("Invalid export format".into());
+    }
+    write_bytes_atomically(&path, &bytes)
 }
 
 #[tauri::command]
@@ -573,6 +612,10 @@ pub fn run() {
                     // ── Menu actions that need frontend coordination ──
                     // These are emitted as events; the frontend (App.vue) listens and acts.
                     menu::MENU_FILE_OPEN
+                    | menu::MENU_FILE_NEW
+                    | menu::MENU_FILE_EXPORT_MD
+                    | menu::MENU_FILE_EXPORT_TXT
+                    | menu::MENU_FILE_EXPORT_DOC
                     | menu::MENU_APP_QUIT
                     | menu::MENU_FILE_SAVE
                     | menu::MENU_FILE_SAVE_AS
@@ -616,6 +659,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             resolve_file_path,
             read_file,
+            create_markdown,
+            export_document,
             save_file,
             export_xlsx,
             export_docx,

@@ -1,3 +1,4 @@
+import documentHeadings from '../styles/document-headings.css?raw'
 import { invoke } from '@tauri-apps/api/core'
 import { i18n } from '../i18n'
 import { renderMarkdown, highlightCodeBlocks } from './markdown'
@@ -8,8 +9,6 @@ import {
   bodyColor,
   bodyFontSize,
   bodyLineHeight,
-  headingColor,
-  h4Color,
   inlineCodeBg,
   inlineCodeColor,
   codeFont,
@@ -81,29 +80,7 @@ async function buildPrintHtml(markdown: string, title = 'export.pdf'): Promise<s
       color: ${bodyColor};
     }
 
-    .reader-content h1 {
-      font-size: 44px; font-weight: 900; line-height: 0.98;
-      margin: 0 0 0.65em; padding-bottom: 0.35em;
-      border-bottom: 1px solid #1d1d1b;
-      color: ${headingColor}; text-transform: uppercase;
-    }
-    .reader-content h2 {
-      font-size: 28px; font-weight: 850; line-height: 1.05;
-      margin: 1.35em 0 0.45em; color: ${headingColor};
-    }
-    .reader-content h3 {
-      font-size: 20px; font-weight: 800;
-      margin: 1.1em 0 0.35em; color: ${headingColor};
-    }
-    .reader-content h4 {
-      font-size: 16px; font-weight: 800;
-      margin: 0.6em 0 0.3em; color: ${h4Color}; text-transform: uppercase;
-    }
-    .reader-content h5, .reader-content h6 {
-      font-size: 1em; font-weight: 750;
-      margin: 0.5em 0 0.2em; color: #6f716f;
-    }
-
+    ${documentHeadings}
     .reader-content p { margin: 0.7em 0; }
 
     .reader-content code {
@@ -177,10 +154,6 @@ async function buildPrintHtml(markdown: string, title = 'export.pdf'): Promise<s
       font-size: 12pt !important; line-height: 1.6 !important;
     }
 
-    .reader-content h1 { font-size: 24pt !important; page-break-after: avoid; }
-    .reader-content h2 { font-size: 18pt !important; page-break-after: avoid; }
-    .reader-content h3 { font-size: 14pt !important; page-break-after: avoid; }
-    .reader-content h4 { font-size: 12pt !important; page-break-after: avoid; }
 
     .reader-content pre,
     .reader-content blockquote,

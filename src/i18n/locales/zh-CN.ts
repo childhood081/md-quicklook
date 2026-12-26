@@ -104,6 +104,11 @@ export default {
   },
 
   // ── Rich editor toolbar ──
+  compose: {
+    create: '新建文档', untitled: '未命名', exists: '文件已存在，请换一个名称。', fail: '无法新建文档，请检查名称和保存位置。',
+    append: '追加片段', paste: '粘贴文字或 Markdown', insert: '追加到文末', style: '段落样式', cancel: '取消',
+    more: '更多导出格式', failed: '没有追加成功，原文未改动。', name: '文档名称', library: '本机文档',
+  },
   editor: {
     paragraph: '段落',
     heading1: '标题 1',

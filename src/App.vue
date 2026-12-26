@@ -67,6 +67,18 @@ async function chooseFiles() {
 async function handleMenuAction(action: string) {
   try {
     switch (action) {
+      case 'file.new': {
+        try { await store.createDocument() }
+        catch (e) { showError(t(String(e) === 'alreadyExists' ? 'compose.exists' : 'compose.fail')) }
+        break
+      }
+      case 'file.export_md':
+      case 'file.export_txt':
+      case 'file.export_doc': {
+        const name = await store.exportCopy(action === 'file.export_md' ? 'md' : action === 'file.export_txt' ? 'txt' : 'doc')
+        if (name) showSuccess(t('export.exportedTo') + ' ' + name)
+        break
+      }
       case 'file.open': {
         await chooseFiles()
         break
@@ -429,9 +441,9 @@ onUnmounted(() => {
 
 <template>
   <div class="app-shell h-full flex flex-col" :inert="closingWindow">
-    <DocumentTabs v-if="store.documents.length" @open="chooseFiles" @close="closeCurrentFile" />
+    <DocumentTabs v-if="store.documents.length" @create="handleMenuAction('file.new')" @open="chooseFiles" @close="closeCurrentFile" />
     <!-- Toolbar: only shown when a file is loaded -->
-    <AppToolbar v-if="store.filePath" />
+    <AppToolbar v-if="store.filePath" @action="handleMenuAction" />
 
     <!-- Main content area -->
     <div
@@ -456,7 +468,7 @@ onUnmounted(() => {
     </div>
 
     <!-- Welcome page: shown when no file is loaded -->
-    <WelcomePage v-else :is-drag-over="isDragOver" @open="chooseFiles" />
+    <WelcomePage v-else :is-drag-over="isDragOver" @create="handleMenuAction('file.new')" @open="chooseFiles" />
 
     <!-- Global toast notifications -->
     <ToastNotification />

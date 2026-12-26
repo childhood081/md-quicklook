@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f4f4f2;
+  --paper: #f4f7fa;
   --surface: #fbfbfa;
   --surface-raised: #ffffff;
-  --line: #d8d8d4;
+  --line: #d9e1e9;
   --line-strong: #1d1d1b;
-  --ink: #111214;
-  --muted: #6f716f;
+  --ink: #142134;
+  --muted: #626e7d;
   --faint: #a3a5a2;
-  --indigo: #353183;
-  --indigo-ink: #24205f;
+  --indigo: #0865cd;
+  --indigo-ink: #074d99;
   --charcoal: #2f3b42;
   --slate: #6d7a82;
   --mint: #86ddc5;
@@ -112,7 +112,7 @@ textarea {
 
 .btn-primary {
   color: #fff;
-  background: linear-gradient(180deg, #3b3692 0%, var(--indigo) 100%);
+  background: var(--indigo);
 }
 
 .btn-secondary {
